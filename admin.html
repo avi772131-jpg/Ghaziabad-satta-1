@@ -1,0 +1,814 @@
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Control Panel - Satta King Fast</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        royal: ['Cinzel', 'serif'],
+                        display: ['Oswald', 'sans-serif']
+                    },
+                    colors: {
+                        royal: {
+                            maroon: '#6B0F1A',
+                            cardDark: '#131929',
+                            borderDark: '#26314A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .royal-header-grad { background: linear-gradient(135deg, #4A0810 0%, #6B0F1A 55%, #3B070E 100%); }
+        .royal-gold-grad { background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%); }
+        .royal-emerald-grad { background: linear-gradient(135deg, #065F46 0%, #064E3B 100%); }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#090D16] text-slate-900 dark:text-gray-100 min-h-screen transition-colors">
+
+    <div id="toast-container" class="fixed top-5 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#2B050A] via-[#0F172A] to-[#090D16]">
+        <div class="bg-white dark:bg-royal-cardDark border-2 border-amber-500 w-full max-w-md rounded-3xl p-7 shadow-2xl text-slate-900 dark:text-white">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-2xl royal-gold-grad text-slate-950 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h1 class="font-royal text-2xl font-black text-royal-maroon dark:text-amber-400">ADMIN PANEL LOGIN</h1>
+                <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">Server par data save aur live update karne ke liye login karein</p>
+            </div>
+            <form onsubmit="loginAdmin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Admin Password</label>
+                    <input type="password" id="admin-pwd" required placeholder="Password dalein..."
+                        class="w-full bg-slate-100 dark:bg-gray-950 border-2 border-slate-300 dark:border-royal-borderDark focus:border-amber-500 rounded-xl px-4 py-3 text-sm font-bold outline-none">
+                    <p class="text-xs text-amber-700 dark:text-amber-400 mt-2">
+                        <i class="fa-solid fa-key mr-1"></i> Default Password: <code class="font-bold">admin123</code>
+                    </p>
+                </div>
+                <button type="submit" class="w-full royal-gold-grad hover:opacity-95 text-slate-950 font-black py-3.5 rounded-xl shadow-lg transition cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login to Admin Panel
+                </button>
+                <div class="text-center pt-2">
+                    <a href="/" class="text-xs font-bold text-slate-500 dark:text-gray-400 hover:text-amber-500">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Back to Website
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dashboard-screen" class="hidden min-h-screen flex-col lg:flex-row">
+        <aside class="w-full lg:w-64 royal-header-grad text-white border-b-2 lg:border-b-0 lg:border-r-2 border-amber-500 flex flex-col shrink-0">
+            <div class="p-5 border-b border-amber-500/30 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl royal-gold-grad text-slate-950 flex items-center justify-center font-black shadow">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-royal font-extrabold text-base text-amber-300 leading-tight">ROYAL ADMIN</h2>
+                        <span class="text-[11px] text-emerald-300 font-semibold">Server Sync Active</span>
+                    </div>
+                </div>
+                <a href="/" class="lg:hidden bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-lg">Site</a>
+            </div>
+
+            <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto">
+                <button onclick="switchTab('games')" id="tab-games" class="tab-btn flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap bg-amber-400 text-slate-950 shadow cursor-pointer">
+                    <i class="fa-solid fa-trophy w-4"></i> Live Result & Games
+                </button>
+                <button onclick="switchTab('online')" id="tab-online" class="tab-btn flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap text-amber-100 hover:bg-white/10 cursor-pointer">
+                    <i class="fa-solid fa-users w-4"></i> Online Counter (Fake/Real)
+                </button>
+                <button onclick="switchTab('khaiwal')" id="tab-khaiwal" class="tab-btn flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap text-amber-100 hover:bg-white/10 cursor-pointer">
+                    <i class="fa-brands fa-whatsapp w-4"></i> Khaiwal & Ad Boxes
+                </button>
+                <button onclick="switchTab('chart')" id="tab-chart" class="tab-btn flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap text-amber-100 hover:bg-white/10 cursor-pointer">
+                    <i class="fa-solid fa-table-cells w-4"></i> Monthly Chart Editor
+                </button>
+                <button onclick="switchTab('seo')" id="tab-seo" class="tab-btn flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap text-amber-100 hover:bg-white/10 cursor-pointer">
+                    <i class="fa-solid fa-sliders w-4"></i> Satta SEO Meta & Settings
+                </button>
+            </nav>
+
+            <div class="mt-auto p-4 border-t border-amber-500/30 hidden lg:flex flex-col gap-2">
+                <a href="/" class="w-full royal-emerald-grad text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 border border-emerald-400/40 shadow">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Site
+                </a>
+                <button onclick="logoutAdmin()" class="w-full bg-black/40 hover:bg-red-900 text-amber-200 font-semibold py-2 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-lock"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-4 sm:p-8 overflow-y-auto max-w-6xl mx-auto w-full space-y-6">
+            <div class="bg-white dark:bg-royal-cardDark border-2 border-amber-500/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div>
+                    <span class="text-xs font-extrabold uppercase text-emerald-700 dark:text-emerald-400">
+                        <i class="fa-solid fa-server mr-1"></i> Server Database Connected
+                    </span>
+                    <p class="text-xs text-slate-500 dark:text-gray-400">Jo bhi badlav save karenge wo turant server par store hoga aur sabhi users ko dikhega.</p>
+                </div>
+                <button type="button" onclick="pushStateToServer()" class="royal-gold-grad hover:opacity-95 text-slate-950 font-black text-sm px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Save & Publish to Server
+                </button>
+            </div>
+
+            <!-- TAB 1: GAMES -->
+            <div id="panel-games" class="tab-panel space-y-5">
+                <div class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl p-5">
+                    <label class="block text-sm font-extrabold text-royal-maroon dark:text-amber-400 mb-2">
+                        <i class="fa-solid fa-crown mr-1"></i> Hero Live Box Game
+                    </label>
+                    <select id="admin-highlight-select" onchange="state.highlightGameId = this.value" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-4 py-2.5 text-sm font-bold outline-none"></select>
+                </div>
+
+                <div class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl p-5">
+                    <h3 class="text-base font-extrabold mb-3 text-emerald-700 dark:text-emerald-400">+ Add New Game</h3>
+                    <form onsubmit="addGame(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <input type="text" id="new-g-name" required placeholder="Game Name (e.g. GALI)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="new-g-time" required placeholder="Time (e.g. 11:30 PM)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="new-g-yest" required placeholder="Yesterday (e.g. 45)" maxlength="4" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="new-g-today" required placeholder="Today (e.g. 88 or WAIT)" maxlength="6" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <button type="submit" class="royal-emerald-grad text-white font-bold rounded-xl px-4 py-2.5 text-sm cursor-pointer">+ Add Game</button>
+                    </form>
+                </div>
+
+                <div id="admin-games-list" class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl divide-y divide-slate-200 dark:divide-royal-borderDark"></div>
+            </div>
+
+            <!-- TAB 2: ONLINE COUNTER -->
+            <div id="panel-online" class="tab-panel hidden space-y-5">
+                <div class="bg-white dark:bg-royal-cardDark border-2 border-amber-500/60 rounded-2xl p-6 space-y-5">
+                    <div>
+                        <h3 class="font-royal text-xl font-black text-royal-maroon dark:text-amber-400">Online Users Counter Mode (Fake vs Real-Time)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-gray-400 mt-1">
+                            <strong>Fake Mode</strong> mein value khud-ba-khud thodi kam-zyada hoti rahegi taaki bilkul natural lage. <strong>Real Mode</strong> mein server se connect real-time users ki sankhya dikhegi.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" onclick="setOnlineMode('fake')" id="btn-mode-fake"
+                            class="px-5 py-3 rounded-xl font-black text-sm border-2 transition cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Fake Mode (Auto Kam-Zyada)
+                        </button>
+                        <button type="button" onclick="setOnlineMode('real')" id="btn-mode-real"
+                            class="px-5 py-3 rounded-xl font-black text-sm border-2 transition cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-signal"></i> Real-Time Mode (Actual Live Users)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Fake Base Count (Center Value)</label>
+                            <input type="number" id="online-fake-base" min="1" max="100000" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Min Fluctuation (e.g. -25)</label>
+                            <input type="number" id="online-fake-min" max="0" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Max Fluctuation (e.g. +40)</label>
+                            <input type="number" id="online-fake-max" min="1" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                        Current Actual Connected Users on Server: <span id="actual-real-count" class="text-base font-black">1</span>
+                    </div>
+
+                    <button type="button" onclick="saveOnlineConfigAndPush()" class="royal-gold-grad text-slate-950 font-black px-6 py-3 rounded-xl text-sm shadow cursor-pointer">
+                        <i class="fa-solid fa-check mr-1"></i> Save Online Counter Mode
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: KHAIWAL & AD BOXES -->
+            <div id="panel-khaiwal" class="tab-panel hidden space-y-5">
+                <div class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base font-extrabold text-emerald-700 dark:text-emerald-400">+ Add New Khaiwal Box</h3>
+                    <form onsubmit="addKhaiwal(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="new-kw-title" required placeholder="Title (e.g. Online Khaiwal)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                            <select id="new-kw-pos" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                                <option value="above">Chart ke Upar</option>
+                                <option value="below">Chart ke Niche</option>
+                            </select>
+                            <input type="text" id="new-kw-phone" required placeholder="WhatsApp (919876543210)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                        <textarea id="new-kw-lines" rows="4" required placeholder="Delhi Bazar.....3:00 PM&#10;Faridabad..........5:55 PM" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="new-kw-rate" placeholder="Rate 10 ke 950" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                            <input type="text" id="new-kw-service" placeholder="Fast service" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                            <input type="text" id="new-kw-btn" value="WHATSAPP" required class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        </div>
+                        <button type="submit" class="royal-emerald-grad text-white font-bold px-5 py-2.5 rounded-xl text-sm cursor-pointer">+ Add Box</button>
+                    </form>
+                </div>
+
+                <div id="admin-kw-list" class="space-y-4"></div>
+
+                <div class="bg-white dark:bg-royal-cardDark border-2 border-amber-500 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-royal-maroon dark:text-amber-400">Advertisement Box</h3>
+                        <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                            <input type="checkbox" id="ad-enabled" class="w-4 h-4 accent-amber-500"> Show Ad Box
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="text" id="ad-title" placeholder="Ad Heading" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        <input type="text" id="ad-phone" placeholder="WhatsApp (919876543210)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+                    <textarea id="ad-text" rows="2" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="text" id="ad-btn" placeholder="Button Label" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        <input type="text" id="ad-prefill" placeholder="Prefill Message" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: CHART -->
+            <div id="panel-chart" class="tab-panel hidden space-y-5">
+                <div class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl p-5">
+                    <form onsubmit="updateChartCell(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Date (1-31)</label>
+                            <select id="ch-date" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2.5 text-sm outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Game</label>
+                            <select id="ch-game" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2.5 text-sm outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Value (e.g. 83 or -)</label>
+                            <input type="text" id="ch-val" required maxlength="4" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2.5 text-sm outline-none">
+                        </div>
+                        <button type="submit" class="royal-gold-grad text-slate-950 font-black py-2.5 px-4 rounded-xl text-sm cursor-pointer">Update Cell</button>
+                    </form>
+                </div>
+
+                <div class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl overflow-hidden">
+                    <div class="p-3 bg-slate-200 dark:bg-gray-950 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold">Click any cell below to edit:</span>
+                        <input type="text" id="ch-subtitle" onchange="state.chartSubtitle = this.value" class="bg-white dark:bg-gray-900 border border-slate-300 dark:border-royal-borderDark rounded-lg px-3 py-1.5 text-xs font-bold">
+                    </div>
+                    <div class="overflow-x-auto max-h-[420px]">
+                        <table class="w-full text-center border-collapse text-xs sm:text-sm">
+                            <thead id="ch-head" class="bg-amber-100 dark:bg-gray-950 text-royal-maroon dark:text-amber-400 sticky top-0"></thead>
+                            <tbody id="ch-body" class="divide-y divide-slate-200 dark:divide-royal-borderDark"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: SATTA SEO META & GENERAL SETTINGS -->
+            <div id="panel-seo" class="tab-panel hidden space-y-5">
+                <div class="bg-white dark:bg-royal-cardDark border border-slate-300 dark:border-royal-borderDark rounded-2xl p-6 space-y-5">
+                    <div class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+                        <h3 class="text-sm font-extrabold uppercase text-royal-maroon dark:text-amber-400">
+                            <i class="fa-brands fa-google mr-1"></i> Satta SEO Meta Title & Description (Google Search ke liye)
+                        </h3>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Google Meta Title</label>
+                            <input type="text" id="s-meta-title" class="w-full bg-white dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Google Meta Description</label>
+                            <textarea id="s-meta-desc" rows="2" class="w-full bg-white dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Meta Keywords</label>
+                            <input type="text" id="s-meta-keys" class="w-full bg-white dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Site Title</label>
+                            <input type="text" id="s-site-title" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Site Tagline</label>
+                            <input type="text" id="s-site-tagline" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Marquee Notice</label>
+                        <input type="text" id="s-marquee" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Top Heading</label>
+                            <input type="text" id="s-top-heading" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Top Banner Text</label>
+                            <input type="text" id="s-top-banner" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase">Satta Article Heading</label>
+                        <input type="text" id="s-satta-heading" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                        <label class="block text-xs font-bold uppercase pt-2">Satta Article Content</label>
+                        <textarea id="s-satta-body" rows="5" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="c-admin-name" placeholder="Admin Name" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="c-admin-phone" placeholder="Admin Phone (+91...)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="c-admin-wa" placeholder="Admin WhatsApp (91...)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="c-dev-name" placeholder="Developer Name" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="c-dev-phone" placeholder="Developer Phone (+91...)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <input type="text" id="c-dev-wa" placeholder="Developer WhatsApp (91...)" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Disclaimer</label>
+                        <textarea id="s-disclaimer" rows="2" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <div class="w-full sm:w-64">
+                            <label class="block text-xs font-bold uppercase mb-1">New Password (Optional)</label>
+                            <input type="text" id="s-new-pwd" placeholder="Min 4 chars" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3.5 py-2 text-sm outline-none">
+                        </div>
+                        <button type="button" onclick="resetOnServer()" class="bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 border border-red-400 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Server Default
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let token = sessionStorage.getItem('royal_admin_token') || '';
+        let state = null;
+
+        if (localStorage.getItem('satta_king_royal_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function toast(msg, type = 'success') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `${type === 'error' ? 'bg-red-700 border-red-300' : 'royal-emerald-grad border-amber-400'} border-2 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2800);
+        }
+
+        async function loginAdmin(e) {
+            e.preventDefault();
+            const password = document.getElementById('admin-pwd').value;
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+                toast(data.message || 'Login failed!', 'error');
+                return;
+            }
+            token = data.token;
+            sessionStorage.setItem('royal_admin_token', token);
+            await fetchStateAndShowDashboard();
+            toast('Admin Login Successful!');
+        }
+
+        async function logoutAdmin() {
+            if (token) {
+                await fetch('/api/admin/logout', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                }).catch(() => {});
+            }
+            token = '';
+            sessionStorage.removeItem('royal_admin_token');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        async function fetchStateAndShowDashboard() {
+            const res = await fetch('/api/state', { cache: 'no-store' });
+            if (!res.ok) throw new Error('Failed to load state');
+            state = await res.json();
+            state.onlineConfig = state.onlineConfig || { mode: 'fake', fakeBaseCount: 148, fakeMinOffset: -24, fakeMaxOffset: 38 };
+            state.adBox = state.adBox || { enabled: false, title: '', whatsappNumber: '', text: '', btnText: '', prefill: '' };
+            state.contacts = state.contacts || { adminName: '', adminPhone: '', adminWhatsapp: '', devName: '', devPhone: '', devWhatsapp: '' };
+            state.khaiwalBoxes = Array.isArray(state.khaiwalBoxes) ? state.khaiwalBoxes : [];
+            state.games = Array.isArray(state.games) ? state.games : [];
+            state.chart = state.chart && typeof state.chart === 'object' ? state.chart : {};
+
+            document.getElementById('login-screen').classList.add('hidden');
+            const dash = document.getElementById('dashboard-screen');
+            dash.classList.remove('hidden');
+            dash.classList.add('flex');
+            renderAll();
+        }
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`panel-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-amber-400', 'text-slate-950', 'shadow');
+                b.classList.add('text-amber-100', 'hover:bg-white/10');
+            });
+            const active = document.getElementById(`tab-${name}`);
+            active.classList.add('bg-amber-400', 'text-slate-950', 'shadow');
+            active.classList.remove('text-amber-100', 'hover:bg-white/10');
+            if (name === 'chart') renderAdminChart();
+        }
+
+        function renderAll() {
+            if (!state) return;
+
+            document.getElementById('admin-highlight-select').innerHTML = state.games.map(g =>
+                `<option value="${escapeAttr(g.id)}" ${g.id === state.highlightGameId ? 'selected' : ''}>${escapeHtml(g.name)} (Today: ${escapeHtml(g.today)})</option>`
+            ).join('');
+
+            const gList = document.getElementById('admin-games-list');
+            gList.innerHTML = '';
+            state.games.forEach((g, idx) => {
+                const row = document.createElement('div');
+                row.className = 'p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-end';
+                row.innerHTML = `
+                    <div><label class="text-[10px] font-bold uppercase block mb-1">Name</label><input type="text" id="gn-${idx}" value="${escapeAttr(g.name)}" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-lg px-3 py-2 text-sm font-bold"></div>
+                    <div><label class="text-[10px] font-bold uppercase block mb-1">Time</label><input type="text" id="gt-${idx}" value="${escapeAttr(g.time)}" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-lg px-3 py-2 text-sm"></div>
+                    <div><label class="text-[10px] font-bold uppercase block mb-1">Yesterday</label><input type="text" id="gy-${idx}" value="${escapeAttr(g.yesterday)}" maxlength="4" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-lg px-3 py-2 text-sm font-bold"></div>
+                    <div><label class="text-[10px] font-extrabold uppercase text-amber-600 dark:text-amber-400 block mb-1">Today</label><input type="text" id="gd-${idx}" value="${escapeAttr(g.today)}" maxlength="6" class="w-full bg-amber-50 dark:bg-gray-950 border-2 border-amber-500/60 rounded-lg px-3 py-2 text-sm font-extrabold text-royal-maroon dark:text-amber-400"></div>
+                    <div class="flex gap-2 col-span-2 sm:col-span-1">
+                        <button type="button" onclick="syncGameRow(${idx})" class="royal-emerald-grad text-white text-xs font-bold px-3 py-2.5 rounded-lg flex-1 cursor-pointer">Apply</button>
+                        <button type="button" onclick="removeGame(${idx})" class="bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-xs font-bold px-3 py-2.5 rounded-lg cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                gList.appendChild(row);
+            });
+
+            updateOnlineButtons();
+            document.getElementById('online-fake-base').value = state.onlineConfig.fakeBaseCount ?? 148;
+            document.getElementById('online-fake-min').value = state.onlineConfig.fakeMinOffset ?? -24;
+            document.getElementById('online-fake-max').value = state.onlineConfig.fakeMaxOffset ?? 38;
+            document.getElementById('actual-real-count').textContent = state.online?.realCount ?? 1;
+
+            const kwList = document.getElementById('admin-kw-list');
+            kwList.innerHTML = '';
+            state.khaiwalBoxes.forEach((kw, idx) => {
+                const div = document.createElement('div');
+                div.className = 'bg-white dark:bg-royal-cardDark border border-amber-500/50 rounded-2xl p-5 space-y-3';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-sm text-amber-600 dark:text-amber-400">Box #${idx + 1}: ${escapeHtml(kw.title)}</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="syncKw(${idx})" class="royal-emerald-grad text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Apply</button>
+                            <button type="button" onclick="removeKw(${idx})" class="bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="kwt-${idx}" value="${escapeAttr(kw.title)}" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm font-bold">
+                        <select id="kwp-${idx}" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm font-bold">
+                            <option value="above" ${kw.position === 'above' ? 'selected' : ''}>Chart ke Upar</option>
+                            <option value="below" ${kw.position === 'below' ? 'selected' : ''}>Chart ke Niche</option>
+                        </select>
+                        <input type="text" id="kwh-${idx}" value="${escapeAttr(kw.whatsappNumber)}" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <textarea id="kwl-${idx}" rows="5" class="w-full bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm">${escapeHtml(kw.lines)}</textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="kwr-${idx}" value="${escapeAttr(kw.rateText || '')}" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm">
+                        <input type="text" id="kws-${idx}" value="${escapeAttr(kw.serviceText || '')}" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm">
+                        <input type="text" id="kwb-${idx}" value="${escapeAttr(kw.whatsappBtnText || 'WHATSAPP')}" class="bg-slate-100 dark:bg-gray-950 border border-slate-300 dark:border-royal-borderDark rounded-xl px-3 py-2 text-sm font-bold">
+                    </div>
+                `;
+                kwList.appendChild(div);
+            });
+
+            document.getElementById('ad-enabled').checked = !!state.adBox.enabled;
+            document.getElementById('ad-title').value = state.adBox.title || '';
+            document.getElementById('ad-phone').value = state.adBox.whatsappNumber || '';
+            document.getElementById('ad-text').value = state.adBox.text || '';
+            document.getElementById('ad-btn').value = state.adBox.btnText || '';
+            document.getElementById('ad-prefill').value = state.adBox.prefill || '';
+
+            const dSel = document.getElementById('ch-date');
+            if (!dSel.options.length) {
+                for (let d = 1; d <= 31; d++) dSel.innerHTML += `<option value="${d}">Date ${d < 10 ? '0' + d : d}</option>`;
+            }
+            document.getElementById('ch-game').innerHTML = state.games.map(g => `<option value="${escapeAttr(g.id)}">${escapeHtml(g.name)}</option>`).join('');
+            document.getElementById('ch-subtitle').value = state.chartSubtitle || '';
+            renderAdminChart();
+
+            document.getElementById('s-meta-title').value = state.metaTitle || '';
+            document.getElementById('s-meta-desc').value = state.metaDescription || '';
+            document.getElementById('s-meta-keys').value = state.metaKeywords || '';
+            document.getElementById('s-site-title').value = state.siteTitle || '';
+            document.getElementById('s-site-tagline').value = state.siteTagline || '';
+            document.getElementById('s-marquee').value = state.marqueeText || '';
+            document.getElementById('s-top-heading').value = state.topHeading || '';
+            document.getElementById('s-top-banner').value = state.topBanner || '';
+            document.getElementById('s-satta-heading').value = state.sattaHeading || '';
+            document.getElementById('s-satta-body').value = state.sattaBody || '';
+            document.getElementById('c-admin-name').value = state.contacts.adminName || '';
+            document.getElementById('c-admin-phone').value = state.contacts.adminPhone || '';
+            document.getElementById('c-admin-wa').value = state.contacts.adminWhatsapp || '';
+            document.getElementById('c-dev-name').value = state.contacts.devName || '';
+            document.getElementById('c-dev-phone').value = state.contacts.devPhone || '';
+            document.getElementById('c-dev-wa').value = state.contacts.devWhatsapp || '';
+            document.getElementById('s-disclaimer').value = state.disclaimer || '';
+        }
+
+        function updateOnlineButtons() {
+            const mode = state.onlineConfig?.mode || 'fake';
+            const fBtn = document.getElementById('btn-mode-fake');
+            const rBtn = document.getElementById('btn-mode-real');
+            if (mode === 'fake') {
+                fBtn.className = 'px-5 py-3 rounded-xl font-black text-sm border-2 border-amber-400 royal-gold-grad text-slate-950 shadow cursor-pointer flex items-center gap-2';
+                rBtn.className = 'px-5 py-3 rounded-xl font-bold text-sm border-2 border-slate-300 dark:border-royal-borderDark bg-slate-100 dark:bg-gray-900 cursor-pointer flex items-center gap-2';
+            } else {
+                rBtn.className = 'px-5 py-3 rounded-xl font-black text-sm border-2 border-emerald-400 royal-emerald-grad text-white shadow cursor-pointer flex items-center gap-2';
+                fBtn.className = 'px-5 py-3 rounded-xl font-bold text-sm border-2 border-slate-300 dark:border-royal-borderDark bg-slate-100 dark:bg-gray-900 cursor-pointer flex items-center gap-2';
+            }
+        }
+
+        function setOnlineMode(mode) {
+            state.onlineConfig.mode = mode;
+            updateOnlineButtons();
+            toast(`Switched to ${mode.toUpperCase()} Online Mode (Click Save to publish)`);
+        }
+
+        async function saveOnlineConfigAndPush() {
+            state.onlineConfig.fakeBaseCount = Number(document.getElementById('online-fake-base').value) || 148;
+            state.onlineConfig.fakeMinOffset = Number(document.getElementById('online-fake-min').value) || -24;
+            state.onlineConfig.fakeMaxOffset = Number(document.getElementById('online-fake-max').value) || 38;
+            await pushStateToServer();
+        }
+
+        function syncGameRow(idx) {
+            state.games[idx].name = document.getElementById(`gn-${idx}`).value.trim().toUpperCase();
+            state.games[idx].time = document.getElementById(`gt-${idx}`).value.trim();
+            state.games[idx].yesterday = document.getElementById(`gy-${idx}`).value.trim().toUpperCase() || '-';
+            state.games[idx].today = document.getElementById(`gd-${idx}`).value.trim().toUpperCase();
+            state.games[idx].status = state.games[idx].today === 'WAIT' ? 'WAIT' : 'LIVE';
+            document.getElementById('ch-game').innerHTML = state.games.map(g => `<option value="${escapeAttr(g.id)}">${escapeHtml(g.name)}</option>`).join('');
+            renderAdminChart();
+            toast(`${state.games[idx].name} staged! Click 'Save & Publish to Server'.`);
+        }
+
+        function addGame(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-g-name').value.trim().toUpperCase();
+            const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-4);
+            state.games.push({
+                id,
+                name,
+                time: document.getElementById('new-g-time').value.trim(),
+                yesterday: document.getElementById('new-g-yest').value.trim().toUpperCase(),
+                today: document.getElementById('new-g-today').value.trim().toUpperCase(),
+                status: 'LIVE'
+            });
+            for (let d = 1; d <= 31; d++) {
+                if (!state.chart[d]) state.chart[d] = {};
+                state.chart[d][id] = '-';
+            }
+            e.target.reset();
+            renderAll();
+            toast(`Added ${name}`);
+        }
+
+        function removeGame(idx) {
+            if (state.games.length <= 1) return toast('At least 1 game required', 'error');
+            const removed = state.games.splice(idx, 1)[0];
+            if (state.highlightGameId === removed.id) {
+                state.highlightGameId = state.games[0].id;
+            }
+            renderAll();
+        }
+
+        function addKhaiwal(e) {
+            e.preventDefault();
+            state.khaiwalBoxes.push({
+                id: 'kw_' + Date.now(),
+                title: document.getElementById('new-kw-title').value.trim(),
+                position: document.getElementById('new-kw-pos').value,
+                whatsappNumber: document.getElementById('new-kw-phone').value.trim(),
+                lines: document.getElementById('new-kw-lines').value.trim(),
+                rateText: document.getElementById('new-kw-rate').value.trim(),
+                serviceText: document.getElementById('new-kw-service').value.trim(),
+                whatsappBtnText: document.getElementById('new-kw-btn').value.trim() || 'WHATSAPP',
+                whatsappPrefill: 'Hello Bhai, mujhe game likhwana hai.'
+            });
+            e.target.reset();
+            renderAll();
+        }
+
+        function syncKw(idx) {
+            const kw = state.khaiwalBoxes[idx];
+            kw.title = document.getElementById(`kwt-${idx}`).value.trim();
+            kw.position = document.getElementById(`kwp-${idx}`).value;
+            kw.whatsappNumber = document.getElementById(`kwh-${idx}`).value.trim();
+            kw.lines = document.getElementById(`kwl-${idx}`).value.trim();
+            kw.rateText = document.getElementById(`kwr-${idx}`).value.trim();
+            kw.serviceText = document.getElementById(`kws-${idx}`).value.trim();
+            kw.whatsappBtnText = document.getElementById(`kwb-${idx}`).value.trim() || 'WHATSAPP';
+            toast(`Box #${idx + 1} staged`);
+        }
+
+        function removeKw(idx) {
+            state.khaiwalBoxes.splice(idx, 1);
+            renderAll();
+        }
+
+        function renderAdminChart() {
+            const thead = document.getElementById('ch-head');
+            const tbody = document.getElementById('ch-body');
+            thead.innerHTML = '<tr><th class="p-2 border-r">DATE</th>' + state.games.map(g => `<th class="p-2 border-r">${escapeHtml(g.name)}</th>`).join('') + '</tr>';
+            let html = '';
+            for (let d = 1; d <= 31; d++) {
+                html += `<tr><td class="p-2 border-r font-bold bg-amber-50 dark:bg-gray-900">${d < 10 ? '0' + d : d}</td>`;
+                state.games.forEach(g => {
+                    const val = (state.chart[d] && state.chart[d][g.id]) || '-';
+                    html += `<td data-day="${d}" data-gid="${escapeAttr(g.id)}" data-val="${escapeAttr(val)}" onclick="pickCellFromEl(this)" class="p-2 border-r font-display cursor-pointer hover:bg-amber-400/20">${escapeHtml(val)}</td>`;
+                });
+                html += '</tr>';
+            }
+            tbody.innerHTML = html;
+        }
+
+        function pickCellFromEl(el) {
+            const d = el.getAttribute('data-day');
+            const gid = el.getAttribute('data-gid');
+            const val = el.getAttribute('data-val');
+            document.getElementById('ch-date').value = d;
+            document.getElementById('ch-game').value = gid;
+            const inp = document.getElementById('ch-val');
+            inp.value = val === '-' ? '' : val;
+            inp.focus();
+        }
+
+        function updateChartCell(e) {
+            e.preventDefault();
+            const d = document.getElementById('ch-date').value;
+            const gid = document.getElementById('ch-game').value;
+            const val = document.getElementById('ch-val').value.trim().toUpperCase() || '-';
+            if (!state.chart[d]) state.chart[d] = {};
+            state.chart[d][gid] = val;
+            renderAdminChart();
+            toast(`Date ${d} updated to ${val}`);
+        }
+
+        function collectFormIntoState() {
+            state.highlightGameId = document.getElementById('admin-highlight-select').value;
+            state.games.forEach((g, idx) => {
+                const elN = document.getElementById(`gn-${idx}`);
+                if (elN) {
+                    g.name = elN.value.trim().toUpperCase();
+                    g.time = document.getElementById(`gt-${idx}`).value.trim();
+                    g.yesterday = document.getElementById(`gy-${idx}`).value.trim().toUpperCase() || '-';
+                    g.today = document.getElementById(`gd-${idx}`).value.trim().toUpperCase();
+                    g.status = g.today === 'WAIT' ? 'WAIT' : 'LIVE';
+                }
+            });
+            state.khaiwalBoxes.forEach((kw, idx) => {
+                if (document.getElementById(`kwt-${idx}`)) {
+                    kw.title = document.getElementById(`kwt-${idx}`).value.trim();
+                    kw.position = document.getElementById(`kwp-${idx}`).value;
+                    kw.whatsappNumber = document.getElementById(`kwh-${idx}`).value.trim();
+                    kw.lines = document.getElementById(`kwl-${idx}`).value.trim();
+                    kw.rateText = document.getElementById(`kwr-${idx}`).value.trim();
+                    kw.serviceText = document.getElementById(`kws-${idx}`).value.trim();
+                    kw.whatsappBtnText = document.getElementById(`kwb-${idx}`).value.trim() || 'WHATSAPP';
+                }
+            });
+            state.adBox = {
+                enabled: document.getElementById('ad-enabled').checked,
+                title: document.getElementById('ad-title').value.trim(),
+                whatsappNumber: document.getElementById('ad-phone').value.trim(),
+                text: document.getElementById('ad-text').value.trim(),
+                btnText: document.getElementById('ad-btn').value.trim(),
+                prefill: document.getElementById('ad-prefill').value.trim()
+            };
+            state.chartSubtitle = document.getElementById('ch-subtitle').value.trim();
+            state.onlineConfig = {
+                mode: state.onlineConfig?.mode || 'fake',
+                fakeBaseCount: Number(document.getElementById('online-fake-base').value) || 148,
+                fakeMinOffset: Number(document.getElementById('online-fake-min').value) || -24,
+                fakeMaxOffset: Number(document.getElementById('online-fake-max').value) || 38
+            };
+            state.metaTitle = document.getElementById('s-meta-title').value.trim();
+            state.metaDescription = document.getElementById('s-meta-desc').value.trim();
+            state.metaKeywords = document.getElementById('s-meta-keys').value.trim();
+            state.siteTitle = document.getElementById('s-site-title').value.trim();
+            state.siteTagline = document.getElementById('s-site-tagline').value.trim();
+            state.marqueeText = document.getElementById('s-marquee').value.trim();
+            state.topHeading = document.getElementById('s-top-heading').value.trim();
+            state.topBanner = document.getElementById('s-top-banner').value.trim();
+            state.sattaHeading = document.getElementById('s-satta-heading').value.trim();
+            state.sattaBody = document.getElementById('s-satta-body').value.trim();
+            state.contacts = {
+                adminName: document.getElementById('c-admin-name').value.trim(),
+                adminPhone: document.getElementById('c-admin-phone').value.trim(),
+                adminWhatsapp: document.getElementById('c-admin-wa').value.trim(),
+                devName: document.getElementById('c-dev-name').value.trim(),
+                devPhone: document.getElementById('c-dev-phone').value.trim(),
+                devWhatsapp: document.getElementById('c-dev-wa').value.trim()
+            };
+            state.disclaimer = document.getElementById('s-disclaimer').value.trim();
+        }
+
+        async function pushStateToServer() {
+            if (!state) return;
+            collectFormIntoState();
+            const newPassword = document.getElementById('s-new-pwd').value.trim();
+            const res = await fetch('/api/admin/save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ state, newPassword })
+            });
+            const data = await res.json();
+            if (res.status === 401) {
+                toast('Session expired. Login again.', 'error');
+                logoutAdmin();
+                return;
+            }
+            if (!res.ok || !data.ok) {
+                toast(data.message || 'Save failed!', 'error');
+                return;
+            }
+            state = data.data;
+            document.getElementById('s-new-pwd').value = '';
+            renderAll();
+            toast('Data Server par Save ho gaya! Sabhi users ko dikh raha hai.');
+        }
+
+        async function resetOnServer() {
+            const res = await fetch('/api/admin/reset', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (res.status === 401) {
+                logoutAdmin();
+                return;
+            }
+            if (data.ok) {
+                state = data.data;
+                renderAll();
+                toast('Server Data Reset to Default!');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (token) {
+                try {
+                    await fetchStateAndShowDashboard();
+                } catch (_) {
+                    logoutAdmin();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
